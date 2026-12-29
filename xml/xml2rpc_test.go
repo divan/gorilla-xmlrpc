@@ -154,3 +154,26 @@ Requiredattribute'user'notfound:
 		}
 	}
 }
+
+type StructDefaultStringArgs struct {
+	ParamName string
+	EmptyList []int
+}
+
+type StructDefaultStringReq struct {
+	Args StructDefaultStringArgs
+}
+
+func TestXML2RPCDefaultStringValue(t *testing.T) {
+	req := new(StructDefaultStringReq)
+	raw := `<?xml version="1.0"?><methodCall><methodName>MethodName</methodName><params><param><value><struct><member><name>ParamName</name><value>ParamValue</value></member><member><name>EmptyList</name><value><array><data></data></array></value></member></struct></value></param></params></methodCall>`
+	if err := xml2RPC(raw, req); err != nil {
+		t.Fatalf("xml2RPC returned unexpected error: %v", err)
+	}
+	if req.Args.ParamName != "ParamValue" {
+		t.Fatalf("expected ParamName %q, got %q", "ParamValue", req.Args.ParamName)
+	}
+	if len(req.Args.EmptyList) != 0 {
+		t.Fatalf("expected empty EmptyList, got %v", req.Args.EmptyList)
+	}
+}
